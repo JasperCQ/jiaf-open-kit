@@ -47,10 +47,29 @@ Installing this Skill only installs local workflow instructions, a JSON schema, 
 - **Host terminal approval**: sandboxed agents will ask your permission before executing `codex`.
 - **Your sign-off**: you handle login, credentials, content/business decisions, and any paid or external-write approvals.
 
-## Advanced Reference & Tests
+## Directory Layout
+
+```text
+jiaf-codex-commander/
+├── LICENSE
+├── README.md
+├── README.zh-CN.md
+├── SKILL.md                             # Core Commander protocol
+├── schemas/
+│   └── receipt.schema.json              # Strict 5-field JSON receipt schema
+├── scripts/
+│   └── run_codex.py                     # Zero-dependency deterministic runner
+├── references/
+│   └── cli-and-troubleshooting.md       # Advanced flags, env vars & troubleshooting
+└── tests/
+    └── test_run_codex.py                # Local unit tests (no LLM calls)
+```
+
+## Advanced Reference, Tests & License
 
 - Flags, environment variables, and troubleshooting: [references/cli-and-troubleshooting.md](./references/cli-and-troubleshooting.md)
 - Run local unit tests (zero external deps, no LLM calls):
   ```bash
   python3 -m unittest discover -s skills/jiaf-codex-commander/tests
   ```
+- Licensed under the [MIT License](./LICENSE).

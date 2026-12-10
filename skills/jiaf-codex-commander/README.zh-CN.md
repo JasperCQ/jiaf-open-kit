@@ -47,10 +47,29 @@ npx skills add JasperCQ/jiaf-open-kit --skill jiaf-codex-commander
 - **终端权限授权**：受沙箱限制的宿主会在执行 `codex` 前征求你的同意。
 - **人工把关**：账号登录、凭据授权、业务拍板及所有付费/外写动作均由你亲自决定，切勿把密钥发进聊天或提交到仓库。
 
-## 进阶文档与自测
+## 目录结构
+
+```text
+jiaf-codex-commander/
+├── LICENSE
+├── README.md
+├── README.zh-CN.md
+├── SKILL.md                             # 核心指挥官调度规范
+├── schemas/
+│   └── receipt.schema.json              # 严格 5 字段 JSON 回执 Schema
+├── scripts/
+│   └── run_codex.py                     # 零依赖本地确定性调度脚本
+├── references/
+│   └── cli-and-troubleshooting.md       # 进阶参数、环境变量与排障指南
+└── tests/
+    └── test_run_codex.py                # 本地单元测试（不消耗模型额度）
+```
+
+## 进阶文档、自测与协议
 
 - 参数列表、环境变量与排障指南：[references/cli-and-troubleshooting.md](./references/cli-and-troubleshooting.md)
 - 运行本地单元测试（零外部依赖、不消耗模型额度）：
   ```bash
   python3 -m unittest discover -s skills/jiaf-codex-commander/tests
   ```
+- 采用 [MIT License](./LICENSE) 开源。
