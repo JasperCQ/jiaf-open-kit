@@ -11,6 +11,7 @@ Each skill or project lives in its own self-contained folder with independent do
 | Skill | Summary | Docs | Install |
 | :--- | :--- | :--- | :--- |
 | [`jiaf-codex-commander`](./skills/jiaf-codex-commander/) | Orchestrate local Codex CLI as an execution worker from any interactive host agent, with effort tiering, strict JSON receipts, token accounting, bounded 2-round rework, and 4 approval redlines. | [EN](./skills/jiaf-codex-commander/README.md) · [中文](./skills/jiaf-codex-commander/README.zh-CN.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-codex-commander` |
+| [`jiaf-ui`](./skills/jiaf-ui/) | Opinionated UI/UX design & engineering workflow with bold exploration, user-curated personal taste library, Single/Dual-Host three-route handoffs, bounded 3-round A/B blind review, and zero-dependency browser audit (`ui-audit.mjs`). | [EN](./skills/jiaf-ui/README.md) · [中文](./skills/jiaf-ui/README.zh-CN.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-ui` |
 
 ## Projects (`projects/`)
 

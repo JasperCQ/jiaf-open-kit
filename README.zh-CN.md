@@ -11,6 +11,7 @@
 | Skill | 一句话简介 | 详细文档 | 安装命令 |
 | :--- | :--- | :--- | :--- |
 | [`jiaf-codex-commander`](./skills/jiaf-codex-commander/) | 让任意交互式宿主 Agent（如 Antigravity、Claude Code 等）以轻量 CLI 协议调度本地 Codex CLI：难度分档、严格 5 字段 JSON 回执、Token 统计、最多 2 轮自动返工、4 条审批红线。 | [中文](./skills/jiaf-codex-commander/README.zh-CN.md) · [EN](./skills/jiaf-codex-commander/README.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-codex-commander` |
+| [`jiaf-ui`](./skills/jiaf-ui/) | 有主见的 UI/UX 设计与实现工作流：大胆探索、用户主导的干净个人审美库、单/双宿主三类路由、全新上下文 3 轮有界盲评，以及零依赖浏览器 UX 预检脚本（`ui-audit.mjs`）。 | [中文](./skills/jiaf-ui/README.zh-CN.md) · [EN](./skills/jiaf-ui/README.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-ui` |
 
 ## 独立项目（`projects/`）
 
