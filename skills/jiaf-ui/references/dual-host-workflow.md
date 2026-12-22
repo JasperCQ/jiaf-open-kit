@@ -35,7 +35,7 @@
 
 - **典型场景**：产品发布页、品牌官网、个人主页、视觉叙事型营销页。
 - **交接物（轻量三件套 Handoff Package）**：
-  1. `references/`：经用户批准的 **1–3 张分区锚点图**（首屏 + 关键叙事区块），作为视觉保真基线。
+  1. `references/`：经用户批准的分区锚点图，作为视觉保真基线。单屏页可用 1 张锚点图；**多屏落地页禁止只交接单张首屏（Hero）锚点图**，必须至少提供 **2 张分区锚点图**（`references/hero-anchor` + `references/mid-section-anchor`，分别锚定首屏与核心折页下展示/转化区块节奏，必要时补第 3 张），确保折页下区块与首屏保持同等视觉工艺，不退化为裸文字列表。
   2. `assets/`：**定稿成品主视觉素材**（高清摄影/插画、适合文字叠加的构图素材、去背景透明 PNG 或循环短视频片段）。
   3. `DESIGN.md`：**1 页 6 项轻量规格说明**：
      - ① 设计身份与目标受众（希望唤起的感受与主要识别特征）
@@ -52,7 +52,7 @@
 
 无论类型二还是类型三，当工程宿主交付可运行的页面、实屏截图与 `ui-audit.mjs` 报告后，流程回到**设计/评审宿主**执行终审：
 
-1. **全新上下文 3 轴盲评**：不携带工程构建对话与实现者辩护，按 `review.md` 分别检查：
+1. **全新上下文 3 轴盲评**：不携带工程构建对话与实现者辩护，按 `review.md` 分别检查（多屏页面必须**同时**核查首屏视口截图 `desktop.png` / `mobile.png` 与整页长截图 `desktop-full.png` / `mobile-full.png`，防止折页下区块沦为视觉盲区）：
    - **保真（Fidelity）**：对照已锁定的 `references/` 与 `DESIGN.md`（无锚点图时标为不适用）。
    - **审美（Aesthetics）**：对照用户个人审美库（`~/.jiaf-ui/case-library.md`）检查构图、字体、素材清晰度与细节一致性。
    - **可用性（Usability）**：核查 `ui-audit.mjs` 报告与关键任务真实操作路径。
@@ -64,5 +64,5 @@
 若通过 `jiaf-codex-commander` 派发类型二或类型三实现，在派单 Brief 中明确包含：
 
 - `[Goal & Context]`：类型二或类型三标识、轻量交接包路径（`DESIGN.md`、`references/`、`assets/`）及目标工作区。
-- `[Acceptance Criteria]`：可运行的本地页面、所有文字/控件真实可编辑、`ui-audit.mjs --size desktop,mobile --audit` 产物路径、多视口截图位置与关键状态验证证据。
+- `[Acceptance Criteria]`：可运行的本地页面、所有文字/控件真实可编辑、`ui-audit.mjs --size desktop,mobile --audit` 产物路径、多视口首屏与整页截图位置（多屏页须含 `desktop-full.png` / `mobile-full.png`）及关键状态验证证据。
 - `[Hard Boundaries]`：不得擅自推翻已锁定视觉方向、不得使用付费外部 API、不得执行未经授权的 `git push` 或对外发布；遇到缺失素材或需求歧义立即回报 `NEEDS_USER_DECISION`。

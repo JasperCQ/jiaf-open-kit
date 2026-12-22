@@ -136,6 +136,20 @@ class JiafUiSkillTests(unittest.TestCase):
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn("jiaf-ui", res.stdout)
         self.assertIn("--audit", res.stdout)
+        self.assertIn("--full", res.stdout)
+
+    def test_multi_screen_anchor_and_full_page_review_docs(self) -> None:
+        dual_host = (SKILL_DIR / "references" / "dual-host-workflow.md").read_text(encoding="utf-8")
+        self.assertIn("references/hero-anchor", dual_host)
+        self.assertIn("references/mid-section-anchor", dual_host)
+        self.assertIn("desktop-full.png", dual_host)
+        self.assertIn("mobile-full.png", dual_host)
+
+        review = (SKILL_DIR / "references" / "review.md").read_text(encoding="utf-8")
+        self.assertIn("--full", review)
+        self.assertIn("desktop-full.png", review)
+        self.assertIn("mobile-full.png", review)
+        self.assertIn("*-full.png", review)
 
 
 if __name__ == "__main__":

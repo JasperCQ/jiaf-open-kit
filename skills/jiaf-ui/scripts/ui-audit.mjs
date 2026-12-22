@@ -13,7 +13,8 @@ const help = `jiaf-ui 确定性浏览器 UX 预检脚本
   --size <列表>       desktop,mobile（默认）；支持自定义如 800x600
   --out <目录>        输出 PNG 和 report.json（默认 ./ui-audit-out）
   --steps "动作;动作" click <CSS>; fill <CSS> <值>; wait <毫秒>; key <键>
-  --audit             最多 60 次 Tab 走查及加载/操作期间 CLS
+  --audit             最多 60 次 Tab 走查、CLS，并在长页（高度 > 1.25× 视口）自动补拍 *-full.png
+  --full              始终额外输出完整整页截图 <视口>-full.png（不拉伸首屏高度，上限 16000px）
   --wait <毫秒>       加载后等待（默认 400）
   --help              显示帮助
 需要 Node 22+ 和本地 Chrome/Chromium；UI_AUDIT_CHROME 可指定可执行文件。
@@ -24,6 +25,7 @@ function options(args) {
     const a = args[i];
     if (a === '--help') return { help: true };
     if (a === '--audit') o.audit = true;
+    else if (a === '--full') o.full = true;
     else if (['--root', '--size', '--out', '--steps', '--wait'].includes(a)) {
       if (!args[i + 1] || args[i + 1].startsWith('--')) throw Error(`缺少参数：${a}`);
       o[a.slice(2)] = args[++i];
@@ -195,7 +197,8 @@ async function run(o) {
     }
     if (!port) throw Error(`BLOCKED：浏览器启动失败 ${executable}\n${launchError || ''}\n${stderr}`);
     await fs.mkdir(o.out, { recursive: true });
-    const report = { target: o.target, audit: !!o.audit, viewports: [], limitations: ['仅主文档；不遍历 iframe 或 shadow DOM', '语义、焦点外观与 hover 规则为确定性启发式，需人工复核', 'CLS 为本次观察窗口，不代表真实用户总体指标'] };
+    const MAX_FULL_HEIGHT = 16000;
+    const report = { target: o.target, audit: !!o.audit, full: !!o.full, viewports: [], limitations: ['仅主文档；不遍历 iframe 或 shadow DOM', '语义、焦点外观与 hover 规则为确定性启发式，需人工复核', 'CLS 为本次观察窗口，不代表真实用户总体指标'] };
     for (const size of o.sizes) {
       const target = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' }).then(r => r.json());
       cdp = await connect(target.webSocketDebuggerUrl);
@@ -235,6 +238,21 @@ async function run(o) {
       const screenshot = `${size.name}.png`;
       const png = await cdp.send('Page.captureScreenshot', { format: 'png' });
       await fs.writeFile(path.join(o.out, screenshot), Buffer.from(png.data, 'base64'));
+      const metrics = await cdp.send('Page.getLayoutMetrics');
+      const documentHeight = Math.ceil(metrics.contentSize?.height ?? metrics.cssContentSize?.height ?? size.height);
+      let fullScreenshot = null;
+      let fullScreenshotTruncated = false;
+      if (o.full || (o.audit && documentHeight > size.height * 1.25)) {
+        fullScreenshot = `${size.name}-full.png`;
+        fullScreenshotTruncated = documentHeight > MAX_FULL_HEIGHT;
+        const fullHeight = Math.max(1, Math.min(documentHeight, MAX_FULL_HEIGHT));
+        const fullPng = await cdp.send('Page.captureScreenshot', {
+          format: 'png',
+          captureBeyondViewport: true,
+          clip: { x: 0, y: 0, width: size.width, height: fullHeight, scale: 1 }
+        });
+        await fs.writeFile(path.join(o.out, fullScreenshot), Buffer.from(fullPng.data, 'base64'));
+      }
       if (o.audit) {
         await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true });
         try {
@@ -256,12 +274,19 @@ async function run(o) {
         result.cls = await evaluate('window.__uiCLS');
       }
       result.findings.push(...errors.map(detail => ({ rule: 'brokenMedia', element: 'runtime', detail })));
-      report.viewports.push({ ...size, screenshot, ...result });
+      report.viewports.push({
+        ...size,
+        screenshot,
+        fullScreenshot,
+        documentHeight,
+        ...(fullScreenshotTruncated ? { fullScreenshotTruncated: true, fullScreenshotCapturedHeight: MAX_FULL_HEIGHT } : {}),
+        ...result
+      });
       cdp.close(); cdp = null;
       await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`);
     }
     await fs.writeFile(path.join(o.out, 'report.json'), JSON.stringify(report, null, 2));
-    for (const v of report.viewports) console.log(`${v.name}：${v.findings.length} 项线索${o.audit ? `，CLS ${v.cls.value.toFixed(4)}` : ''}；${v.screenshot}`);
+    for (const v of report.viewports) console.log(`${v.name}：${v.findings.length} 项线索${o.audit ? `，CLS ${v.cls.value.toFixed(4)}` : ''}；${v.screenshot}${v.fullScreenshot ? `，${v.fullScreenshot}${v.fullScreenshotTruncated ? `（已截断至 ${MAX_FULL_HEIGHT}px）` : ''}` : ''}`);
     console.log(`报告：${path.resolve(o.out, 'report.json')}`);
   } finally {
     cdp?.close();

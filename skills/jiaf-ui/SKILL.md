@@ -33,7 +33,7 @@ description: "Opinionated UI/UX design & engineering skill for web apps, landing
 | **局部修改**（间距、按钮、单组件、样式微调） | 理解现有约束 → 直接修改 → 检查受影响区域与状态；不走整套风格探索 | 涉及交互、响应式或验证时读 `references/review.md` |
 | **类型一：创意探索 / 视觉方向未定**（新品牌、个人站、多方案比较） | 大量低细节大胆意象（8–12 个）→ 用户反应 → 2–3 个代表性可视预览 → 收敛设计身份并锁定方向。**双宿主模式下由视觉/创意宿主端到端完成，方向锁定前不介入工程执行者** | `references/exploration.md`、`references/case-library.md` |
 | **类型二：SaaS 工作台 / 复杂应用** | 明确任务终点与信息流 → 1 页精简 `DESIGN.md` + 视图/状态清单（最多 1 张主画布氛围锚点图，仅作 Token 参照，禁止多屏概念图逐像素硬抄）→ 单线程组件工程实现 + 多视口交互与状态验证 | `references/design.md`、`references/ux-flow.md`、`references/review.md`；双宿主加读 `references/dual-host-workflow.md` |
-| **类型三：品牌落地页 / 官网 / 视觉叙事页** | 锁定视觉方向 → 整理轻量三件套（1–3 张分区锚点图 + 成品主视觉素材 + 1 页 6 项 `DESIGN.md`）→ 按锁定概念高保真分区分段实现（保留局部光学与响应式微调权）→ 独立盲评 → 减法 → 文案共创 | `references/design.md`、`references/review.md`；双宿主加读 `references/dual-host-workflow.md` |
+| **类型三：品牌落地页 / 官网 / 视觉叙事页** | 锁定视觉方向 → 整理轻量三件套（分区锚点图 + 成品主视觉素材 + 1 页 6 项 `DESIGN.md`；**多屏落地页至少提供 2 张分区锚点图**，覆盖首屏与核心折页下区块，禁止只交单张首屏图）→ 高保真分区分段实现（保留局部光学与响应式微调权）→ 同时核查首屏与整页截图的独立盲评 → 减法 → 文案共创 | `references/design.md`、`references/review.md`；双宿主加读 `references/dual-host-workflow.md` |
 | **按截图 / 网站 / 设计稿还原** | 确认目标是忠实还原还是借鉴方向 → 测量字体/比例/素材 → 同视口对照修复 | `references/design.md` 的参考处理、`references/review.md` |
 | **仅审查 / 诊断 / UX 走查** | 运行确定性预检与真机/实屏取证 → 按损失排序指出问题与最小修复；未授权不改代码 | `references/review.md`、`references/ux-flow.md` |
 | **每日审美推荐与个人案例库维护** | 实际查看真实画面 → 规范官网去重推荐 3 站 → 用户回复 `0` 或 `1/2/3` → 选中自动入库 | `references/daily-curation.md`、`references/case-library.md` |
@@ -60,7 +60,7 @@ description: "Opinionated UI/UX design & engineering skill for web apps, landing
 
 ## 工具与交付边界
 
-- **确定性浏览器 UX 预检**：运行 `node <jiaf-ui>/scripts/ui-audit.mjs <页面.html或URL> --size desktop,mobile --audit --out <输出目录>`（参数见 `--help`）。需 Node.js 22+ 与本地 Chrome/Chromium（可用 `UI_AUDIT_CHROME` 指定路径），**零 npm 依赖**。它输出可复核的规则线索与 CLS，不等同于审美评分或完整无障碍认证。
+- **确定性浏览器 UX 预检**：运行 `node <jiaf-ui>/scripts/ui-audit.mjs <页面.html或URL> --size desktop,mobile --audit --out <输出目录>`（可用 `--full` 始终输出整页截图；`--audit` 模式下长页会自动补拍 `*-full.png`，参数见 `--help`）。需 Node.js 22+ 与本地 Chrome/Chromium（可用 `UI_AUDIT_CHROME` 指定路径），**零 npm 依赖**。它输出可复核的规则线索与 CLS，不等同于审美评分或完整无障碍认证。
 - **优先复用宿主与项目工具**：遵守用户的浏览器偏好与既有技术栈；落地页与视觉叙事页主动使用宿主可用的生图、动效或视频能力制作独立高质感主视觉，工作台仍以任务信息与状态清晰为核心。图片概念稿仅用于探索或锚点，交付应用的所有文本、控件、布局和状态必须为真实可编辑实现。
 - **零强绑定前提**：核心方法论不要求购买商业工具、接入付费 API、安装额外依赖或开启多代理才能使用；工具受限时降低验证范围并如实说明。
 - **诚实交付**：交付可访问的本地预览或文件路径，简述关键设计取舍、实际完成的验证与剩余限制；原型模拟数据与未接入动作必须明确标注，绝不使用虚假成功反馈。
