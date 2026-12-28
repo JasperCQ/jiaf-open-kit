@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Slop PPT Anti-Pattern Fixture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0b0e14;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+    }
+    /* C1 corner badges + C3 section counter + C4 fake metadata + C6 header hairline */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 78px;
+      padding: 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .corner-tag {
+      position: fixed;
+      top: 22px;
+      left: 48px;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .section-counter {
+      font-size: 14px;
+      letter-spacing: 2.5px;
+      color: #cbd5e1;
+      margin-left: 260px;
+    }
+    .tech-meta {
+      position: fixed;
+      top: 22px;
+      right: 48px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: #64748b;
+    }
+
+    /* D1 static left-title + right-card PPT split */
+    .slide-split {
+      position: absolute;
+      top: 130px;
+      left: 96px;
+      right: 96px;
+      bottom: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 64px;
+    }
+    .left-col {
+      width: 44%;
+    }
+    /* V1 glowing pill badge */
+    .glow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.55);
+      font-size: 14px;
+      color: #93c5fd;
+      margin-bottom: 24px;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #38bdf8;
+    }
+    /* C2 + C7 eyebrow over headline */
+    .eyebrow {
+      font-size: 15px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 12px;
+    }
+    /* V3 gradient display text + T1 typewriter headline */
+    h1.hero-title {
+      font-size: 64px;
+      line-height: 1.15;
+      font-weight: 800;
+      background-image: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 24px;
+    }
+    .typing-cursor {
+      display: inline-block;
+      color: #f472b6;
+      -webkit-text-fill-color: #f472b6;
+    }
+    .subcopy {
+      font-size: 24px;
+      line-height: 1.5;
+      color: #94a3b8;
+      margin-bottom: 36px;
+    }
+    /* V4 uniform 3-card KPI stat row */
+    .kpi-grid {
+      display: flex;
+      gap: 18px;
+    }
+    .kpi-card {
+      flex: 1;
+      padding: 20px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .kpi-val {
+      font-size: 34px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .kpi-lbl {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    /* Right side V2 frosted glass card + V5 fake macOS traffic-light dots */
+    .right-card {
+      width: 48%;
+      height: 540px;
+      padding: 28px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .mac-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      height: 24px;
+    }
+    .dot-r { width: 14px; height: 14px; border-radius: 50%; background: #ff5f56; }
+    .dot-y { width: 14px; height: 14px; border-radius: 50%; background: #ffbd2e; }
+    .dot-g { width: 14px; height: 14px; border-radius: 50%; background: #27c93f; }
+    .card-body {
+      font-size: 26px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+    /* Captured UI exemption sample (must NOT trigger rules inside) */
+    .captured-embed {
+      margin-top: auto;
+      padding: 16px;
+      border-radius: 10px;
+      background: #111827;
+      border: 1px solid #334155;
+    }
+
+    /* P1 fake progress bar + C6 footer hairline */
+    .bottom-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 1920px;
+      height: 68px;
+      padding: 0 56px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fake-progress {
+      width: 680px;
+      height: 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .fake-progress-fill {
+      width: 42%;
+      height: 100%;
+      background: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-header">
+    <span class="corner-tag">AI WORKFLOW V2</span>
+    <span class="section-counter">02 / SPEAK</span>
+    <span class="tech-meta">120 BPM · 30 FPS</span>
+  </div>
+
+  <main class="slide-split">
+    <section class="left-col">
+      <div class="glow-pill"><span class="status-dot"></span><span>AI Powered Slide</span></div>
+      <div class="eyebrow">NEXT GEN AUTOMATION</div>
+      <h1 class="hero-title" id="headline" data-typewriter="true">Reimagine Motion<span class="typing-cursor">|</span></h1>
+      <p class="subcopy">Static dark slide with generic glass cards, corner badges, and dead holds.</p>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val">99.9%</div><div class="kpi-lbl">Uptime</div></div>
+        <div class="kpi-card"><div class="kpi-val">10x</div><div class="kpi-lbl">Faster</div></div>
+        <div class="kpi-card"><div class="kpi-val">24/7</div><div class="kpi-lbl">Always On</div></div>
+      </div>
+    </section>
+
+    <aside class="right-card">
+      <div class="mac-bar">
+        <span class="dot-r"></span>
+        <span class="dot-y"></span>
+        <span class="dot-g"></span>
+      </div>
+      <div class="card-body">Typical flat PPT layout: left text block, right frosted mockup box, frozen for seconds.</div>
+      <div class="captured-embed" data-ui="captured">
+        <span style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#94a3b8;">CAPTURED UI EXEMPT 01 / 01</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="bottom-footer">
+    <div class="fake-progress" role="progressbar" aria-valuenow="42"><div class="fake-progress-fill"></div></div>
+    <span style="font-size:13px;color:#64748b;">SLIDE 02</span>
+  </footer>
+
+  <script>
+    window.__MOTION_META__ = {
+      duration: 4,
+      fps: 30,
+      width: 1920,
+      height: 1080,
+      joints: [0.3, 1.2, 2.5, 3.6],
+    };
+
+    const fullTitle = 'Reimagine Motion';
+    const headlineEl = document.getElementById('headline');
+
+    // Intentionally types slowly in first 0.9s, then freezes completely dead for >3 seconds!
+    window.__seek = function (t) {
+      const clamped = Math.max(0, Math.min(4, t));
+      const chars = clamped < 0.9
+        ? Math.max(3, Math.floor((clamped / 0.9) * fullTitle.length))
+        : fullTitle.length;
+      headlineEl.innerHTML = fullTitle.slice(0, chars) + '<span class="typing-cursor">|</span>';
+    };
+
+    window.__seek(0);
+    if (!window.__MOTION_HEADLESS__) {
+      const t0 = performance.now();
+      (function loop(now) {
+        window.__seek(((now - t0) / 1000) % 4);
+        requestAnimationFrame(loop);
+      })(t0);
+    }
+  </script>
+</body>
+</html>

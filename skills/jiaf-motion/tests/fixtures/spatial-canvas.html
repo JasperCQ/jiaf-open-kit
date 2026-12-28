@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Spatial Canvas — 2.5D Paper Collage Motion Fixture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #ece4d5;
+      color: #1f1b16;
+      font-family: "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+
+    /* Viewport stage */
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: radial-gradient(circle at 38% 32%, #f5efe3 0%, #e8dfd0 62%, #d8ccb8 100%);
+    }
+
+    /* Parallax background drafting layer (0.45x camera movement) */
+    #bg-parallax {
+      position: absolute;
+      inset: -600px;
+      width: 4800px;
+      height: 2800px;
+      background-image:
+        linear-gradient(rgba(87, 73, 56, 0.065) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(87, 73, 56, 0.065) 1px, transparent 1px),
+        radial-gradient(circle at 30% 40%, rgba(196, 61, 43, 0.05), transparent 45%);
+      background-size: 96px 96px, 96px 96px, 100% 100%;
+      will-change: transform;
+    }
+
+    /* Infinite Camera World (4200 x 1900 continuous archival desk) */
+    #world {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4400px;
+      height: 2000px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Connecting crimson thread & hand-drawn ink paths */
+    #thread-svg {
+      position: absolute;
+      inset: 0;
+      width: 4400px;
+      height: 2000px;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    /* Physical paper artifacts */
+    .paper-sheet {
+      position: absolute;
+      background: #fbf8f1;
+      border: 1px solid rgba(64, 52, 38, 0.14);
+      box-shadow:
+        0 26px 54px rgba(42, 32, 20, 0.16),
+        0 4px 12px rgba(42, 32, 20, 0.08);
+      will-change: transform, opacity;
+    }
+    .paper-kraft {
+      background: #e4d5bc;
+      border: 1px solid rgba(82, 62, 38, 0.18);
+    }
+    .paper-ink {
+      background: #231f1b;
+      color: #f7f2e8;
+      border: 1px solid rgba(255, 245, 230, 0.12);
+    }
+
+    /* Masking tape strip */
+    .tape {
+      position: absolute;
+      width: 144px;
+      height: 36px;
+      background: rgba(235, 219, 179, 0.72);
+      box-shadow: 0 2px 6px rgba(40, 30, 18, 0.12);
+    }
+    /* Physical red pushpin */
+    .pin {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ef6654 0%, #c13221 68%, #7f1c11 100%);
+      box-shadow: 0 6px 10px rgba(40, 18, 12, 0.35);
+    }
+
+    /* Station A: Opening Spatial Hook (centered around x=960, y=540) */
+    #station-a-main {
+      left: 340px;
+      top: 230px;
+      width: 1120px;
+      padding: 64px 72px 68px;
+      transform-origin: center center;
+    }
+    .title-serif {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+      font-size: 86px;
+      line-height: 1.16;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #1c1814;
+    }
+    .highlight-wrap {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .highlight-bar {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      bottom: 6px;
+      height: 28px;
+      background: rgba(242, 198, 73, 0.62);
+      z-index: -1;
+      transform-origin: left center;
+    }
+    .lead-note {
+      margin-top: 28px;
+      font-size: 32px;
+      line-height: 1.5;
+      color: #4f463c;
+      max-width: 820px;
+    }
+
+    #station-a-note {
+      left: 1180px;
+      top: 670px;
+      width: 510px;
+      padding: 34px 40px;
+    }
+    .note-heading {
+      font-size: 34px;
+      font-weight: 700;
+      color: #b83322;
+      margin-bottom: 10px;
+    }
+    .note-text {
+      font-size: 24px;
+      line-height: 1.48;
+      color: #362f28;
+    }
+
+    /* Station B: Quantitative Physics Diagram (centered around x=2380, y=680) */
+    #station-b-chart {
+      left: 1860px;
+      top: 290px;
+      width: 1040px;
+      padding: 54px 62px;
+    }
+    .station-title {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 58px;
+      font-weight: 800;
+      color: #1c1814;
+      margin-bottom: 16px;
+    }
+    .station-sub {
+      font-size: 26px;
+      color: #564c41;
+      margin-bottom: 30px;
+    }
+    .curve-box {
+      width: 100%;
+      height: 310px;
+      background: #f3ece0;
+      border: 1px solid rgba(58, 46, 34, 0.14);
+      padding: 20px;
+    }
+
+    #station-b-callout {
+      left: 2640px;
+      top: 860px;
+      width: 520px;
+      padding: 34px 42px;
+    }
+    .callout-big {
+      font-size: 56px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f4c95d;
+      line-height: 1.1;
+    }
+    .callout-desc {
+      margin-top: 10px;
+      font-size: 24px;
+      line-height: 1.45;
+      color: #e8e0d2;
+    }
+
+    /* Station C: Final Resolution Plaque (centered around x=3740, y=1030) */
+    #station-c-final {
+      left: 3220px;
+      top: 760px;
+      width: 1060px;
+      padding: 64px 72px;
+    }
+    .final-title {
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1.18;
+      color: #1c1814;
+    }
+    .stamp-mark {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 12px 26px;
+      border: 4px solid #bf3322;
+      color: #bf3322;
+      font-size: 32px;
+      font-weight: 800;
+      transform: rotate(-2.5deg);
+    }
+
+    /* Foreground subtle 2.5D parallax shadow & warm lamp sweep */
+    #fg-parallax {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .paper-scrap {
+      position: absolute;
+      background: rgba(251, 246, 236, 0.55);
+      box-shadow: 0 22px 44px rgba(34, 24, 14, 0.14);
+      filter: blur(2px);
+    }
+    #lamp-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(44, 34, 22, 0.22) 100%);
+    }
+    /* Procedural paper film grain */
+    #grain-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="bg-parallax"></div>
+
+    <div id="world">
+      <svg id="thread-svg" viewBox="0 0 4400 2000">
+        <!-- Red archival yarn connecting Station A -> Station B -> Station C -->
+        <path id="yarn-ab"
+          d="M 1420 695 C 1640 720, 1700 450, 1900 430"
+          fill="none" stroke="#c13221" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="760" stroke-dashoffset="760" />
+        <path id="yarn-bc"
+          d="M 2840 760 C 3020 820, 3100 910, 3260 890"
+          fill="none" stroke="#c13221" stroke-width="6" stroke-linecap="round"
+          stroke-dasharray="560" stroke-dashoffset="560" />
+      </svg>
+
+      <!-- STATION A -->
+      <article class="paper-sheet" id="station-a-main">
+        <div class="tape" style="top:-16px;left:110px;transform:rotate(-5deg);"></div>
+        <div class="pin" style="top:28px;right:34px;"></div>
+        <h1 class="title-serif">
+          用<span class="highlight-wrap">连续空间运镜<span class="highlight-bar" id="hl-a"></span></span><br />
+          取代清屏翻页幻灯片
+        </h1>
+        <p class="lead-note">
+          镜头沿一张真实桌面画布推进、转向与落位，前后信息始终保有空间因果关系。
+        </p>
+      </article>
+
+      <aside class="paper-sheet paper-kraft" id="station-a-note">
+        <div class="pin" style="top:18px;left:22px;"></div>
+        <div class="note-heading">绝不从零放大</div>
+        <p class="note-text">所有纸片以 0.90 比例切入，11 帧内 58% 减速稳稳拍落桌面。</p>
+      </aside>
+
+      <!-- STATION B -->
+      <section class="paper-sheet" id="station-b-chart">
+        <div class="tape" style="top:-18px;right:120px;transform:rotate(4deg);"></div>
+        <div class="pin" style="top:28px;left:30px;"></div>
+        <h2 class="station-title">实测物理缓动节奏</h2>
+        <p class="station-sub">落地 58% 减速制动 · 离场 37% 加速甩出 · 位移主导 6:1</p>
+        <div class="curve-box">
+          <svg viewBox="0 0 880 260" width="100%" height="100%">
+            <line x1="40" y1="220" x2="840" y2="220" stroke="#a69783" stroke-width="2" />
+            <line x1="40" y1="30" x2="40" y2="220" stroke="#a69783" stroke-width="2" />
+            <path d="M 40 220 L 840 44" stroke="#cabda9" stroke-width="2" stroke-dasharray="8 8" fill="none" />
+            <path id="ease-curve"
+              d="M 40 220 C 160 56, 360 44, 840 44"
+              stroke="#c13221" stroke-width="7" stroke-linecap="round" fill="none"
+              stroke-dasharray="960" stroke-dashoffset="960" />
+            <circle id="curve-dot" cx="40" cy="220" r="11" fill="#c13221" />
+            <text x="58" y="66" font-size="22" font-weight="700" fill="#2c251e">58% ease-out 落地减速</text>
+            <text x="612" y="202" font-size="20" fill="#786b5c">10–12 帧到位</text>
+          </svg>
+        </div>
+      </section>
+
+      <aside class="paper-sheet paper-ink" id="station-b-callout">
+        <div class="callout-big" id="ratio-num">6 : 1</div>
+        <p class="callout-desc">位移入场远多于纯淡入，视觉领先口播 0.2 秒起势。</p>
+      </aside>
+
+      <!-- STATION C -->
+      <section class="paper-sheet" id="station-c-final">
+        <div class="tape" style="top:-16px;left:180px;transform:rotate(-3deg);"></div>
+        <div class="tape" style="bottom:-14px;right:150px;transform:rotate(5deg);"></div>
+        <h2 class="final-title">
+          有材质、有景深、<br />帧帧鲜活的空间叙事
+        </h2>
+        <div class="stamp-mark" id="final-stamp">连续空间 · 零死帧</div>
+      </section>
+    </div>
+
+    <div id="fg-parallax">
+      <div class="paper-scrap" style="left:-80px;bottom:-60px;width:280px;height:190px;transform:rotate(14deg);"></div>
+      <div class="paper-scrap" style="right:-90px;top:-50px;width:260px;height:180px;transform:rotate(-16deg);"></div>
+    </div>
+
+    <div id="lamp-overlay"></div>
+    <svg id="grain-overlay" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <filter id="paperNoise">
+        <feTurbulence id="noise-turb" type="fractalNoise" baseFrequency="0.72" numOctaves="2" seed="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="1920" height="1080" filter="url(#paperNoise)" opacity="0.45" />
+    </svg>
+  </div>
+
+  <script>
+    window.__MOTION_META__ = {
+      duration: 6,
+      fps: 30,
+      width: 1920,
+      height: 1080,
+      joints: [0.25, 1.35, 2.2, 3.4, 4.3, 5.5],
+    };
+
+    // Measured craft physics easing curves (58% ease-out deceleration / 37% ease-in acceleration)
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -9 * x));
+    const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const lerp = (a, b, p) => a + (b - a) * p;
+    const prog = (t, start, dur) => clamp01((t - start) / dur);
+
+    const world = document.getElementById('world');
+    const bgParallax = document.getElementById('bg-parallax');
+    const fgParallax = document.getElementById('fg-parallax');
+    const stationAMain = document.getElementById('station-a-main');
+    const stationANote = document.getElementById('station-a-note');
+    const hlA = document.getElementById('hl-a');
+    const yarnAB = document.getElementById('yarn-ab');
+    const yarnBC = document.getElementById('yarn-bc');
+    const stationBChart = document.getElementById('station-b-chart');
+    const stationBCallout = document.getElementById('station-b-callout');
+    const easeCurve = document.getElementById('ease-curve');
+    const curveDot = document.getElementById('curve-dot');
+    const stationCFinal = document.getElementById('station-c-final');
+    const finalStamp = document.getElementById('final-stamp');
+    const lampOverlay = document.getElementById('lamp-overlay');
+
+    // Cubic bezier evaluator for the curve dot (40,220)->(160,56)->(360,44)->(840,44)
+    function sampleBezier(p) {
+      const u = 1 - p;
+      const x = u*u*u*40 + 3*u*u*p*160 + 3*u*p*p*360 + p*p*p*840;
+      const y = u*u*u*220 + 3*u*u*p*56 + 3*u*p*p*44 + p*p*p*44;
+      return { x, y };
+    }
+
+    window.__seek = function (t) {
+      const time = Math.max(0, Math.min(6, t));
+
+      // Continuous Infinite Canvas Camera path (never completely static -> zero dead frames)
+      // Beat 1 (0..1.85): focus Station A (cx=960, cy=520) with gentle push-in
+      // Beat 2 (1.85..3.85): glide along crimson thread to Station B (cx=2420, cy=610)
+      // Beat 3 (3.85..6.0): sweep to Station C (cx=3510, cy=1030) with gentle breathing settle
+      let camX, camY, camScale, camRot;
+      if (time < 1.85) {
+        const p = time / 1.85;
+        camX = lerp(910, 1020, easeInOutCubic(p));
+        camY = lerp(505, 555, p);
+        camScale = lerp(0.95, 1.04, p);
+        camRot = lerp(-1.1, 0.35, p);
+      } else if (time < 3.85) {
+        const moveP = easeInOutCubic(prog(time, 1.85, 0.72));
+        const driftP = prog(time, 2.57, 1.28);
+        camX = lerp(1020, 2400, moveP) + lerp(0, 110, driftP);
+        camY = lerp(555, 595, moveP) + lerp(0, 65, driftP);
+        camScale = lerp(1.04, 0.98, moveP) + lerp(0, 0.06, driftP);
+        camRot = lerp(0.35, -0.7, moveP) + lerp(0, 0.45, driftP);
+      } else {
+        const moveP = easeInOutCubic(prog(time, 3.85, 0.75));
+        const settleP = prog(time, 4.6, 1.4);
+        camX = lerp(2510, 3740, moveP) + Math.sin(settleP * Math.PI * 0.9) * 32;
+        camY = lerp(660, 1020, moveP) + lerp(0, -28, settleP);
+        camScale = lerp(1.04, 0.96, moveP) + lerp(0, 0.055, settleP);
+        camRot = lerp(-0.25, 0.65, moveP) + lerp(0, -0.5, settleP);
+      }
+
+      const tx = 960 - camX * camScale;
+      const ty = 540 - camY * camScale;
+      world.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${camScale.toFixed(4)}) rotate(${camRot.toFixed(3)}deg)`;
+
+      // Parallax depth layers (background 0.42x, foreground 1.35x)
+      bgParallax.style.transform = `translate3d(${(-camX * 0.42).toFixed(2)}px, ${(-camY * 0.42).toFixed(2)}px, 0)`;
+      fgParallax.style.transform = `translate3d(${(-camX * 0.045).toFixed(2)}px, ${(-camY * 0.045).toFixed(2)}px, 0)`;
+
+      // Subtle living warm desk-lamp drift
+      const lampX = 48 + Math.sin(time * 0.85) * 8;
+      const lampY = 44 + Math.cos(time * 0.65) * 6;
+      lampOverlay.style.background = `radial-gradient(ellipse at ${lampX.toFixed(1)}% ${lampY.toFixed(1)}%, transparent 50%, rgba(44, 34, 22, 0.24) 100%)`;
+
+      // Station A elements (Frame 0 already composed & readable; secondary note lands in 11f = 0.37s)
+      const pMain = easeOutExpo(prog(time, 0, 0.37));
+      stationAMain.style.transform = `translate3d(${lerp(-28, 0, pMain).toFixed(1)}px, ${lerp(18, 0, pMain).toFixed(1)}px, 0) rotate(${lerp(-2.2, -0.8, pMain).toFixed(2)}deg) scale(${lerp(0.95, 1, pMain).toFixed(4)})`;
+
+      const pHl = easeOutExpo(prog(time, 0.22, 0.42));
+      hlA.style.transform = `scaleX(${pHl.toFixed(4)})`;
+
+      const pNote = easeOutExpo(prog(time, 0.68, 0.38)); // 11.4 frames, scale starts at 0.90 (never 0!)
+      stationANote.style.opacity = String(clamp01(pNote * 1.4));
+      stationANote.style.transform = `translate3d(${lerp(90, 0, pNote).toFixed(1)}px, ${lerp(56, 0, pNote).toFixed(1)}px, 0) rotate(${lerp(5.5, 2.2, pNote).toFixed(2)}deg) scale(${lerp(0.90, 1, pNote).toFixed(4)})`;
+
+      // Crimson yarn A -> B draws ahead of camera pan
+      const pYarnAB = easeOutExpo(prog(time, 1.45, 0.72));
+      yarnAB.setAttribute('stroke-dashoffset', String((760 * (1 - pYarnAB)).toFixed(1)));
+
+      // Station B chart & easing curve draw-on
+      const pB = easeOutExpo(prog(time, 1.95, 0.40)); // 12 frames
+      stationBChart.style.opacity = String(clamp01(pB * 1.4));
+      stationBChart.style.transform = `translate3d(0, ${lerp(46, 0, pB).toFixed(1)}px, 0) rotate(${lerp(2.4, 0.6, pB).toFixed(2)}deg) scale(${lerp(0.92, 1, pB).toFixed(4)})`;
+
+      const pCurve = easeOutExpo(prog(time, 2.38, 0.95));
+      easeCurve.setAttribute('stroke-dashoffset', String((960 * (1 - pCurve)).toFixed(1)));
+      const pt = sampleBezier(pCurve);
+      curveDot.setAttribute('cx', pt.x.toFixed(1));
+      curveDot.setAttribute('cy', pt.y.toFixed(1));
+
+      const pCallout = easeOutExpo(prog(time, 2.95, 0.36)); // 11 frames
+      stationBCallout.style.opacity = String(clamp01(pCallout * 1.4));
+      stationBCallout.style.transform = `translate3d(${lerp(72, 0, pCallout).toFixed(1)}px, ${lerp(30, 0, pCallout).toFixed(1)}px, 0) rotate(${lerp(-4.5, -1.8, pCallout).toFixed(2)}deg) scale(${lerp(0.90, 1, pCallout).toFixed(4)})`;
+
+      // Crimson yarn B -> C
+      const pYarnBC = easeOutExpo(prog(time, 3.65, 0.62));
+      yarnBC.setAttribute('stroke-dashoffset', String((560 * (1 - pYarnBC)).toFixed(1)));
+
+      // Station C final plaque + 6f CTA stamp beat (0.20s)
+      const pC = easeOutExpo(prog(time, 4.02, 0.40)); // 12 frames
+      stationCFinal.style.opacity = String(clamp01(pC * 1.4));
+      stationCFinal.style.transform = `translate3d(${lerp(60, 0, pC).toFixed(1)}px, ${lerp(36, 0, pC).toFixed(1)}px, 0) rotate(${lerp(-2.4, -0.4, pC).toFixed(2)}deg) scale(${lerp(0.92, 1, pC).toFixed(4)})`;
+
+      const pStamp = easeOutExpo(prog(time, 4.55, 0.20)); // crisp 6-frame CTA beat!
+      finalStamp.style.opacity = String(clamp01(pStamp));
+      finalStamp.style.transform = `rotate(${lerp(-6, -2.5, pStamp).toFixed(2)}deg) scale(${lerp(1.16, 1.0, pStamp).toFixed(4)})`;
+    };
+
+    window.__seek(0);
+    if (!window.__MOTION_HEADLESS__) {
+      const t0 = performance.now();
+      (function loop(now) {
+        window.__seek(((now - t0) / 1000) % 6);
+        requestAnimationFrame(loop);
+      })(t0);
+    }
+  </script>
+</body>
+</html>

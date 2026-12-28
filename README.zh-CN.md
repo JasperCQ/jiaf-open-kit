@@ -12,6 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | [`jiaf-codex-commander`](./skills/jiaf-codex-commander/) | 让任意交互式宿主 Agent（如 Antigravity、Claude Code 等）以轻量 CLI 协议调度本地 Codex CLI：难度分档、严格 5 字段 JSON 回执、Token 统计、最多 2 轮自动返工、4 条审批红线。 | [中文](./skills/jiaf-codex-commander/README.zh-CN.md) · [EN](./skills/jiaf-codex-commander/README.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-codex-commander` |
 | [`jiaf-ui`](./skills/jiaf-ui/) | 有主见的 UI/UX 设计与实现工作流：大胆探索、用户主导的干净个人审美库、单/双宿主三类路由、全新上下文 3 轮有界盲评，以及零依赖浏览器 UX 预检脚本（`ui-audit.mjs`）。 | [中文](./skills/jiaf-ui/README.zh-CN.md) · [EN](./skills/jiaf-ui/README.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-ui` |
+| [`jiaf-motion`](./skills/jiaf-motion/) | 引擎无关的 AI 动效与空间视频制作工作流：内置专业定量物理底座、4 种空间运镜语法、8 大视觉世界风格卡、用户主导的个人动效审美库，以及零 npm 依赖的确定性渲染与去 PPT 味体检双脚本（`motion-render.mjs`、`motion-audit.mjs`）。 | [中文](./skills/jiaf-motion/README.zh-CN.md) · [EN](./skills/jiaf-motion/README.md) | `npx skills add JasperCQ/jiaf-open-kit --skill jiaf-motion` |
 
 ## 独立项目（`projects/`）
 
