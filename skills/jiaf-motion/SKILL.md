@@ -18,10 +18,10 @@ description: "Opinionated, engine-agnostic AI motion graphics skill with quantit
 本 Skill 自带干净空白的模板目录 `templates/`，**不包含作者私有案例或硬编码个人路径**。个人动效审美资产始终保存在用户自有目录中（默认 `~/.jiaf-motion/`，或在用户要求按项目隔离时使用项目内 `.jiaf-motion/`），由 Agent 自动初始化与维护，不要求用户手工复制文件或手写 JSON。
 
 1. **自动初始化（首次触发且尚无个人审美库时）**：
-   - 检查默认位置 `~/.jiaf-motion/`（或当前项目 `.jiaf-motion/`）是否已存在 `motion-profile.md`、`case-library.md`、`daily-history.json` 以及 `cases/`、`custom-styles/`、`daily-assets/` 目录。
+   - 检查默认位置 `~/.jiaf-motion/`（或当前项目 `.jiaf-motion/`）是否已存在 `motion-profile.md`、`case-library.md`、`daily-history.json` 以及 `cases/`、`custom-styles/`、`blueprints/`、`daily-assets/` 目录。
    - 若不存在，直接从本 Skill 的 `templates/` 复制初始化空库并创建空子目录，简短告知用户存放位置。
 2. **随时投喂喜欢的动效 / UP 主视频**：
-   - 用户随时丢入喜欢的视频文件、B站/小红书/YouTube/X/Dribbble/CodePen 链接或动效片段时，Agent 按 `references/case-library.md` 采用**连续帧拆片法**（在切镜与动作起止处抽连续帧，绝不隔秒盲抽）反推其空间运镜、材质、转场与声音机制，按 `templates/case-card.md` 建卡入库。
+   - 用户随时丢入喜欢的视频文件、B站/小红书/YouTube/X/Dribbble/CodePen 链接或动效片段时，Agent 按 `references/case-library.md` 采用**连续帧拆片法**（在切镜与动作起止处抽连续帧，绝不隔秒盲抽）反推其空间运镜、材质、转场与声音机制，留档原切片与连续帧证据条并按 `templates/case-card.md` 建卡入库（入库阶段不提前手写模板代码）。
 3. **一次性可选询问：每日 3 动效投喂**：
    - 仅在首次初始化完成时，以一句轻量提示询问用户是否想开启可选的**「每日 3 动效投喂」**（混合 2 条实战 UP 主包装 + 1 条专业动效设计；每天去重筛选并附具体机制理由，用户只需回复 `0` 或 `1/2/3`，选中的自动连续帧拆解入库）。
    - **默认关闭，绝不在未经用户明确同意时自动创建任何定时任务。** 若用户同意，按 `references/daily-curation.md` 适配当前宿主自动化能力配置。
@@ -46,7 +46,7 @@ description: "Opinionated, engine-agnostic AI motion graphics skill with quantit
    - 写正式动效代码前，将选定的「用途结构 + 风格世界 + 空间运镜语法 + 色彩/字体气质 + 物理节奏约束 + 个人雷区 + 真实素材清单」浓缩成项目根目录或工作目录下的 **1 页 `MOTION-BRIEF.md`**（模板见 `references/styles/INDEX.md`）。
    - 后续编码、确定性脚本体检与全新上下文三轴盲评，全部以 `MOTION-BRIEF.md` 为唯一契约，核验成品是否真正落在目标视觉世界，而不是写着写着滑回静态 PPT。
 3. **4 步注入个人审美库**：
-   - 详见 `references/case-library.md`：① 定调探索前读 `motion-profile.md` + 匹配 1–3 张案例卡作参考底盘 → ② 写分镜时把案例空间语法落进 `camera`/`transition` → ③ 编码与体检时叠加个人雷区 → ④ 用户看片反馈后反写进 `motion-profile.md`（单次记为候选偏好，多次确认才升级跨项目铁律）。
+   - 详见 `references/case-library.md`：① 定调与编码前读 `motion-profile.md` + 匹配 1–3 张已认可案例卡（`M###`），**必须同步将对应卡片的连续帧证据图（Contiguous Frame Evidence）加载进多模态视觉上下文**以锁定倾角、留白、明暗反差、层级与节拍（若卡片已关联实战验收的 `blueprints/m###/`，优先加载并按新内容微调而非从零重画）→ ② 写分镜时把案例空间语法落进 `camera`/`transition` → ③ 编码、体检与盲评复核时叠加个人雷区，并将渲染成品帧与命中连续帧图并排对照核验“神似与质感还原度”（严守 `Do NOT Blindly Copy` 边界）→ ④ 用户看片验收后反写进 `motion-profile.md`（单次记为候选偏好，多次确认才升级跨项目铁律），并按需将本次验收通过的最小参数化实现沉淀到 `blueprints/m###/`。
 
 ## 引擎无关原则（方案 A）
 

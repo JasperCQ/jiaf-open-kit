@@ -6,7 +6,9 @@ Schema & Maintenance Guide (managed automatically by your Agent via jiaf-motion)
 - Rule: Only motion clips/videos the user has actually viewed and explicitly approved enter the "Approved Cases" table below.
 - Deconstruction Rule: Always use contiguous frames around cut/motion boundaries (never blind 1fps sampling).
 - Status lifecycle: candidate -> approved -> retired.
-- Retrieval: Pick 1-3 relevant cards by spatial grammar, style family, and pacing mechanism (not generic buzzwords).
+- Retrieval: Pick 1-3 relevant cards by spatial grammar, style family, pacing mechanism, and Best Used When (not generic buzzwords).
+- Visual Anchor Recall: Whenever a card is matched, load its Contiguous Frame Evidence strip into visual context before styling/coding and again during final review.
+- Battle-Tested Blueprints: Never pre-write template code on intake; only link blueprints/m###/ here (and ../blueprints/m###/ in cases/m###.md) after a real project using the card passes user sign-off.
 -->
 
 ## Approved Cases

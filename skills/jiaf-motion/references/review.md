@@ -47,7 +47,7 @@ node <jiaf-motion>/scripts/motion-audit.mjs scene.html --duration 6 --fps 30 --j
 
 ### 盲评输入边界
 
-- **提供**：`MOTION-BRIEF.md` 摘要、`contact-sheet.png`（及 Frame 0 封面帧）、`motion-audit.mjs` 数值摘要、可选的个人审美库基准图（标明仅作质量校准，非像素照抄）。
+- **提供**：`MOTION-BRIEF.md` 摘要、`contact-sheet.png`（及 Frame 0 封面帧）、`motion-audit.mjs` 数值摘要；若本次任务命中个人审美库案例卡（`M###`），**必须同步加载对应卡片的连续帧证据图（Contiguous Frame Evidence）**，标明用于神似与质感校准（严守卡片 `Do NOT Blindly Copy` 边界，非像素照抄）。
 - **严禁提供**：源代码、制作过程抱怨、上一轮自评分数或“哪一版是新版”的时间暗示（前后对比时随机打乱标为 A / B）。
 
 ### 三轴独立评分（不以一个总分互相掩盖）
@@ -57,6 +57,8 @@ node <jiaf-motion>/scripts/motion-audit.mjs scene.html --duration 6 --fps 30 --j
 | **轴 1：空间感与去 PPT 味** | 是否真正落在 `MOTION-BRIEF.md` 选定的视觉世界与空间运镜中？ | 退化为纯平底色换页、缺乏景深/材质/镜头关系、残留 Page Chrome 装饰壳 |
 | **轴 2：物理节奏与连续性** | 交界帧之间是否体现动势承接？镜头推进与停顿是否张弛有度？ | 双曝光叠字重影、静止死帧、每幕节奏平均如节拍器、元素像气球从 0 弹出 |
 | **轴 3：信息可读性与焦点** | 在真实播放尺寸下，观众能否 0.5 秒抓住每幕唯一视觉主角？ | 主次打架、文字太密或对比度不足、装饰喧宾夺主、结尾缺乏记忆落点 |
+
+- **视觉锚点并排核验（命中 `M###` 案例卡时必查）**：将渲染成品帧（`contact-sheet.png`）与命中案例卡的连续帧图并排对照，核验倾角、留白比例、明暗反差、层级与节拍上的“神似与质感还原度”，同时严守卡片中的 `Do NOT Blindly Copy` 边界。
 
 ### 有界迭代规则（硬上限 3 轮）
 

@@ -6,8 +6,10 @@
 - **Captured Date**: `YYYY-MM-DD`
 - **Contiguous Frame Evidence**:
   - Key transition / action strip: `<relative path, e.g. ../daily-assets/YYYY-MM-DD/m001-strip.png>`
+  - Raw clip archive (optional): `<relative path, e.g. ../daily-assets/YYYY-MM-DD/m001-clip.mp4 or none>`
   - Analyzed timestamp window(s): `<e.g., 00:04.2–00:06.8 (24–30fps contiguous frames)>`
   - Evidence type: `contiguous-frame-strip` | `live-playback-observed` | `keyframe-only`
+- **Verified Blueprint**: `none` *(default `none`; backfill e.g. `../blueprints/m001/` only after a real project using this card is approved by the user)*
 
 ## 1. User Approval Scope
 
@@ -20,6 +22,7 @@
 - **Format Fit**: `<talking-head-explainer | product-demo | data-contrast | kinetic-type | ui-evolution | logo-loop>`
 - **Style World Family**: `<e.g., paper-collage, spatial-diagram, hand-drawn-sketch, living-screencast>`
 - **Spatial Camera Grammar**: `<infinite-canvas | 2.5d-depth-stage | continuity-morph | 3d-camera-world>`
+- **Best Used When**: `<concrete retrieval trigger scenario, e.g., 8-15s talking-head comparison needing tilted card depth and crisp highlight cadence>`
 
 ## 3. Contiguous-Frame Motion Anatomy *(AI observation from actual frames)*
 
